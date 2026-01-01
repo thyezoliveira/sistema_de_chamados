@@ -2,10 +2,9 @@ import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, FileText, CheckCircle2, XCircle } from "lucide-react";
+import { ArrowLeft, FileText, User } from "lucide-react";
 import { type TransferWithEquipment } from "@shared/schema";
 
 export function TransfersPage() {
@@ -37,82 +36,71 @@ export function TransfersPage() {
   }
 
   return (
-    <div className="p-8 max-w-6xl mx-auto">
-      <div className="flex items-center gap-4 mb-8">
+    <div className="min-h-screen bg-background pb-20">
+      <header className="p-4 border-b bg-card sticky top-0 z-50 flex items-center gap-4 shadow-sm">
         <Button variant="ghost" size="icon" onClick={() => setLocation("/dashboard")}>
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="text-3xl font-bold">Solicitações de Transferência</h1>
-      </div>
+        <h1 className="text-xl font-bold text-primary">Transferências</h1>
+      </header>
 
-      <div className="grid gap-6">
+      <main className="p-4 max-w-lg mx-auto space-y-4">
         {transfers?.map((transfer) => (
-          <Card key={transfer.id}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-xl font-bold">
-                Solicitação #{transfer.requestNumber}
-              </CardTitle>
-              <div className="flex items-center gap-2">
-                {transfer.isSigned ? (
-                  <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none">
-                    <CheckCircle2 className="w-3 h-3 mr-1" /> Assinado
-                  </Badge>
-                ) : (
-                  <Badge variant="secondary" className="bg-slate-100 text-slate-700">
-                    <XCircle className="w-3 h-3 mr-1" /> Pendente
-                  </Badge>
-                )}
-                <Badge variant="outline">{transfer.assetCondition}</Badge>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid md:grid-cols-2 gap-4 mb-4">
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Solicitante</p>
-                  <p className="font-medium">{transfer.requester}</p>
+          <Card key={transfer.id} className="border-none shadow-md overflow-hidden">
+            <div className="bg-primary/10 p-3 flex justify-between items-center border-b border-primary/10">
+              <span className="text-xs font-bold text-primary">#{transfer.requestNumber}</span>
+              <Badge variant={transfer.isSigned ? "default" : "secondary"} className="text-[10px] h-5">
+                {transfer.isSigned ? "Assinado" : "Pendente"}
+              </Badge>
+            </div>
+            <CardContent className="p-4 space-y-4">
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Solicitante</p>
+                  <p className="font-medium truncate">{transfer.requester}</p>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Atendente</p>
-                  <p className="font-medium">{transfer.handler}</p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Motivo</p>
-                  <p className="font-medium">{transfer.reason}</p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Arquivo PDF</p>
-                  {transfer.pdfUrl ? (
-                    <a href={transfer.pdfUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline flex items-center gap-1">
-                      <FileText className="w-4 h-4" /> Ver Documento
-                    </a>
-                  ) : (
-                    <p className="text-muted-foreground italic text-sm">Nenhum arquivo</p>
-                  )}
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Estado</p>
+                  <p className="font-medium capitalize">{transfer.assetCondition}</p>
                 </div>
               </div>
 
-              <div className="border rounded-md">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Nº Patrimônio</TableHead>
-                      <TableHead>Descrição</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {transfer.equipment.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-mono text-sm">{item.assetNumber}</TableCell>
-                        <TableCell>{item.description}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+              <div className="bg-muted/30 p-3 rounded-lg space-y-2">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold flex items-center gap-1">
+                   Equipamentos ({transfer.equipment.length})
+                </p>
+                <div className="space-y-1">
+                  {transfer.equipment.map(item => (
+                    <div key={item.id} className="text-xs flex justify-between border-b border-border/50 pb-1 last:border-0">
+                      <span className="font-mono text-primary/70">{item.assetNumber}</span>
+                      <span className="text-muted-foreground truncate max-w-[120px]">{item.description}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
+
+              {transfer.pdfUrl && (
+                <Button variant="outline" size="sm" className="w-full text-xs h-8 border-primary/20 text-primary" asChild>
+                  <a href={transfer.pdfUrl} target="_blank" rel="noreferrer">
+                    <FileText className="w-3 h-3 mr-2" /> Visualizar Documento
+                  </a>
+                </Button>
+              )}
             </CardContent>
           </Card>
         ))}
-      </div>
+      </main>
+
+      <nav className="fixed bottom-0 left-0 right-0 bg-card border-t p-2 flex justify-around items-center md:hidden shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+        <Button variant="ghost" className="flex flex-col h-auto py-1 gap-1 text-muted-foreground" onClick={() => setLocation("/dashboard")}>
+          <User className="h-5 w-5" />
+          <span className="text-[10px]">Início</span>
+        </Button>
+        <Button variant="ghost" className="flex flex-col h-auto py-1 gap-1 text-primary" onClick={() => setLocation("/transfers")}>
+          <FileText className="h-5 w-5" />
+          <span className="text-[10px]">Transferências</span>
+        </Button>
+      </nav>
     </div>
   );
 }

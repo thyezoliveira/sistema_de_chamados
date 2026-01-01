@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { loginSchema, authResponseSchema, users } from './schema';
+import { loginSchema, authResponseSchema, users, type TransferWithEquipment } from './schema';
 
 export const errorSchemas = {
   unauthorized: z.object({ message: z.string() }),
