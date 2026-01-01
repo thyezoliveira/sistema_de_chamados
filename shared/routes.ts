@@ -26,6 +26,16 @@ export const api = {
       },
     },
   },
+  transfers: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/transfers',
+      responses: {
+        200: z.array(z.custom<TransferWithEquipment>()),
+        401: errorSchemas.unauthorized,
+      },
+    },
+  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

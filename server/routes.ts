@@ -58,5 +58,62 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  app.get(api.transfers.list.path, authenticateToken, async (req, res) => {
+    try {
+      const transfers = await storage.getTransfers();
+      res.json(transfers);
+    } catch (e) {
+      res.sendStatus(500);
+    }
+  });
+
+  // Seed data function
+  const seedTransfers = async () => {
+    const existing = await storage.getTransfers();
+    if (existing.length === 0) {
+      const generateNumber = () => Math.floor(10000000 + Math.random() * 90000000).toString();
+      
+      await storage.createTransfer({
+        requestNumber: generateNumber(),
+        requester: "João Silva",
+        handler: "Admin",
+        reason: "Troca de setor",
+        assetCondition: "bom estado",
+        isSigned: true,
+        pdfUrl: "https://example.com/transfer1.pdf"
+      }, [
+        { assetNumber: "PAT-001", description: "Notebook Dell Latitude" },
+        { assetNumber: "PAT-002", description: "Monitor LG 24\"" }
+      ]);
+
+      await storage.createTransfer({
+        requestNumber: generateNumber(),
+        requester: "Maria Souza",
+        handler: "Admin",
+        reason: "Manutenção necessária",
+        assetCondition: "avariado",
+        isSigned: false,
+        pdfUrl: null
+      }, [
+        { assetNumber: "PAT-003", description: "Cadeira Ergonômica" }
+      ]);
+
+      await storage.createTransfer({
+        requestNumber: generateNumber(),
+        requester: "Carlos Santos",
+        handler: "Admin",
+        reason: "Novo colaborador",
+        assetCondition: "novo",
+        isSigned: true,
+        pdfUrl: "https://example.com/transfer3.pdf"
+      }, [
+        { assetNumber: "PAT-004", description: "Mesa de Escritório" },
+        { assetNumber: "PAT-005", description: "Telefone IP" }
+      ]);
+    }
+  };
+
+  seedTransfers();
+
   return httpServer;
 }

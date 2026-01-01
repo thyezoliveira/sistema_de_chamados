@@ -55,10 +55,15 @@ export function DashboardPage() {
     <div className="p-8 max-w-4xl mx-auto">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold">Dashboard</h1>
-        <Button variant="outline" onClick={handleLogout} data-testid="button-logout">
-          <LogOut className="mr-2 h-4 w-4" />
-          Sair
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={() => setLocation("/transfers")} data-testid="button-view-transfers">
+            Ver Solicitações
+          </Button>
+          <Button variant="outline" onClick={handleLogout} data-testid="button-logout">
+            <LogOut className="mr-2 h-4 w-4" />
+            Sair
+          </Button>
+        </div>
       </div>
 
       <Card>
